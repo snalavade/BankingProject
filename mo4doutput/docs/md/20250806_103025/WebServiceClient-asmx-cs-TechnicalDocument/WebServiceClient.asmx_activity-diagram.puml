@@ -1,0 +1,18 @@
+
+@startuml
+start
+:Open Database Connection;
+:Prepare SQL Command;
+:Insert Client Data;
+:  - Set @Name;
+:  - Set @ID;
+:  - Set @Email;
+:  - Set @Telephone;
+:  - Set @Address;
+:  - Set @Password;
+:  - Set @Question;
+:  - Set @Answer;
+:Execute SQL Command;
+:Close Database Connection;
+stop
+@enduml

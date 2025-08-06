@@ -1,0 +1,23 @@
+
+@startuml
+actor User
+participant "WebServiceClient" as WSClient
+participant "SqlConnection" as SQLConn
+participant "SqlCommand" as SQLCmd
+participant "SqlDataReader" as SQLReader
+
+User -> WSClient: Client(name, id, email, telephone, address, password, question, answer)
+WSClient -> SQLConn: Open()
+WSClient -> SQLCmd: Create INSERT command
+WSClient -> SQLCmd: Add Parameter @Name
+WSClient -> SQLCmd: Add Parameter @ID
+WSClient -> SQLCmd: Add Parameter @Email
+WSClient -> SQLCmd: Add Parameter @Telephone
+WSClient -> SQLCmd: Add Parameter @Address
+WSClient -> SQLCmd: Add Parameter @Password
+WSClient -> SQLCmd: Add Parameter @Question
+WSClient -> SQLCmd: Add Parameter @Answer
+WSClient -> SQLCmd: ExecuteReader()
+SQLCmd -> SQLReader: Execute SQL command
+WSClient -> SQLConn: Close()
+@enduml

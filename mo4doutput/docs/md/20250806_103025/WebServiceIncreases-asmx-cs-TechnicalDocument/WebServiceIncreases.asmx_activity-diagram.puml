@@ -1,0 +1,20 @@
+
+@startuml
+start
+:Open Database Connection;
+:Prepare SQL Command to Query Balance;
+:Execute Query for Balance;
+:Store Balance in Variable;
+
+if (Balance Retrieved?) then (yes)
+    :Prepare SQL Command to Update Balance;
+    :Calculate New Balance;
+    :Set Parameters for Update Command;
+    :Execute Update Command;
+else (no)
+    :Handle Error - Balance Not Found;
+endif
+
+:Close Database Connection;
+stop
+@enduml

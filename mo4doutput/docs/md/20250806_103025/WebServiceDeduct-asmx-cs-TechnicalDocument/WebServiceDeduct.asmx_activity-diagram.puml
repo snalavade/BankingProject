@@ -1,0 +1,21 @@
+
+@startuml
+start
+:Open Database Connection;
+:Query Account Balance;
+:Prepare SQL Command;
+:Bind Parameters for Account Number;
+
+if (Account Found?) then (yes)
+    :Store Balance in Variable;
+    :Calculate New Balance;
+    :Prepare Deduction SQL Command;
+    :Bind Parameters for New Balance;
+    :Execute Deduction SQL Command;
+else (no)
+    :Display Error - Account Not Found;
+endif
+
+:Close Database Connection;
+stop
+@enduml

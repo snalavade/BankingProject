@@ -1,0 +1,19 @@
+
+@startuml
+start
+:Open Database Connection;
+:Get Current Date;
+
+:Prepare SQL Command;
+:Assign Parameters to SQL Command;
+:Execute SQL Command;
+
+:Close Database Connection;
+
+:Set Document Path;
+
+:Create Transaction Log Lines;
+:Append Lines to Transaction Log File;
+
+stop
+@enduml
