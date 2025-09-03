@@ -1,0 +1,43 @@
+
+@startuml
+participant "Client" as C
+participant "WebServiceUpdate" as W
+participant "SqlConnection" as SC
+participant "SqlCommand" as SCM
+participant "SqlDataReader" as SDR
+database "BillionBank" as DB
+
+C -> W : Update(name, telephone, email, address)
+activate W
+
+W -> SC : new SqlConnection(connectionString)
+activate SC
+
+W -> SC : Open()
+
+W -> SCM : new SqlCommand()
+activate SCM
+
+W -> SCM : Connection = connectionString
+W -> SCM : CommandText = "UPDATE [dbo].[Client] ..."
+
+W -> SCM : Parameters.AddWithValue("@Name", name)
+W -> SCM : Parameters.AddWithValue("@Telephone", telephone)
+W -> SCM : Parameters.AddWithValue("@Email", email)
+W -> SCM : Parameters.AddWithValue("@Address", address)
+
+W -> SCM : ExecuteReader()
+SCM -> DB : Execute SQL Update
+DB --> SCM : Return result
+SCM --> W : Return SqlDataReader
+
+W -> SDR : Store result
+activate SDR
+
+W -> SC : Close()
+deactivate SC
+
+W --> C : Return (void)
+deactivate W
+@enduml
+

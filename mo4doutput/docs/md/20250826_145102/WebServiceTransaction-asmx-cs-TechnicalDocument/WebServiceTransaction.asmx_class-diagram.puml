@@ -1,0 +1,5 @@
+@startuml
+class WebServiceTransaction {
+    + AddTransaction(toAccount:int, fromAccount:int, amount:int, date:string, user:string) : void
+}
+@enduml

@@ -1,0 +1,5 @@
+@startuml
+class WebServiceIncreases {
+    + Increase(toAccount:int, amount:int) : void
+}
+@enduml

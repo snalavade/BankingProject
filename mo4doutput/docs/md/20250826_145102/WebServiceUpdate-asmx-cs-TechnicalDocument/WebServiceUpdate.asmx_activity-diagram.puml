@@ -1,0 +1,38 @@
+
+@startuml
+start
+:Receive update request with name, telephone, email, address;
+:Create SQL connection to BillionBank database;
+:Open database connection;
+:Create SQL update command;
+:Set SQL command text for updating Client table;
+
+if (name is null or empty?) then (yes)
+  :Add @Name parameter as DBNull.Value;
+else (no)
+  :Add @Name parameter with provided value;
+endif
+
+if (telephone is null or empty?) then (yes)
+  :Add @Telephone parameter as DBNull.Value;
+else (no)
+  :Add @Telephone parameter with provided value;
+endif
+
+if (email is null or empty?) then (yes)
+  :Add @Email parameter as DBNull.Value;
+else (no)
+  :Add @Email parameter with provided value;
+endif
+
+if (address is null or empty?) then (yes)
+  :Add @Address parameter as DBNull.Value;
+else (no)
+  :Add @Address parameter with provided value;
+endif
+
+:Execute SQL update command;
+:Close database connection;
+stop
+@enduml
+

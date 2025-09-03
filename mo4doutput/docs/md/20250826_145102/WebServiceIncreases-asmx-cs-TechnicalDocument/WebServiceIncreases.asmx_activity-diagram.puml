@@ -1,0 +1,15 @@
+
+@startuml
+start
+:Receive 'toAccount' and 'amount' parameters;
+:Open database connection;
+:Query account balance;
+:Store balance in variable;
+:Prepare SQL update command;
+:Calculate new balance;
+:Add parameters to SQL command;
+:Execute SQL update command;
+:Close database connection;
+stop
+@enduml
+

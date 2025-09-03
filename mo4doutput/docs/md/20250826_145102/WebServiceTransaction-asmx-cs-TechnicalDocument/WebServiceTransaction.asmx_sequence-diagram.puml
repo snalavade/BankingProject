@@ -1,0 +1,49 @@
+
+@startuml
+participant Client
+participant WebServiceTransaction
+participant SqlConnection
+participant SqlCommand
+participant SqlParameter
+participant File
+
+Client -> WebServiceTransaction : AddTransaction(toAccount, fromAccount, amount, date, user)
+activate WebServiceTransaction
+
+WebServiceTransaction -> SqlConnection : new SqlConnection()
+activate SqlConnection
+
+WebServiceTransaction -> SqlConnection : Open()
+
+WebServiceTransaction -> SqlCommand : new SqlCommand()
+activate SqlCommand
+
+WebServiceTransaction -> SqlCommand : Set Connection
+WebServiceTransaction -> SqlCommand : Set CommandText
+
+loop for each parameter
+    WebServiceTransaction -> SqlParameter : new SqlParameter()
+    activate SqlParameter
+    WebServiceTransaction -> SqlCommand : Parameters.Add(parameter)
+    deactivate SqlParameter
+end
+
+WebServiceTransaction -> SqlCommand : ExecuteReader()
+SqlCommand --> WebServiceTransaction : dataReader
+
+WebServiceTransaction -> SqlConnection : Close()
+deactivate SqlConnection
+
+WebServiceTransaction -> WebServiceTransaction : Prepare transaction data
+
+WebServiceTransaction -> File : AppendAllLines(path, lines)
+activate File
+File --> WebServiceTransaction : File updated
+deactivate File
+
+WebServiceTransaction --> Client : Transaction added
+deactivate WebServiceTransaction
+deactivate SqlCommand
+
+@enduml
+

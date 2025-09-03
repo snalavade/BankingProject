@@ -1,0 +1,15 @@
+
+@startuml
+start
+:Receive Deduct request (fromAccount, amount);
+:Open database connection;
+:Query account balance;
+:Store balance in variable;
+:Prepare SQL update command;
+:Calculate new balance (balance - amount);
+:Add parameters to SQL command;
+:Execute SQL update command;
+:Close database connection;
+stop
+@enduml
+

@@ -1,0 +1,47 @@
+
+@startuml
+participant Client
+participant WebServiceIncreases
+participant SqlConnection
+participant SqlCommand
+participant SqlDataReader
+
+Client -> WebServiceIncreases: Increase(toAccount, amount)
+activate WebServiceIncreases
+
+WebServiceIncreases -> SqlConnection: new SqlConnection()
+activate SqlConnection
+
+WebServiceIncreases -> SqlConnection: Open()
+
+WebServiceIncreases -> SqlCommand: new SqlCommand()
+activate SqlCommand
+
+WebServiceIncreases -> SqlCommand: Set Connection
+WebServiceIncreases -> SqlCommand: Set CommandText
+WebServiceIncreases -> SqlCommand: Add Parameters
+WebServiceIncreases -> SqlCommand: ExecuteNonQuery()
+WebServiceIncreases -> SqlCommand: ExecuteScalar()
+SqlCommand --> WebServiceIncreases: balance
+
+WebServiceIncreases -> SqlCommand: new SqlCommand()
+WebServiceIncreases -> SqlCommand: Set Connection
+WebServiceIncreases -> SqlCommand: Set CommandText
+WebServiceIncreases -> SqlCommand: Add Parameters
+
+WebServiceIncreases -> SqlCommand: ExecuteReader()
+SqlCommand -> SqlDataReader: new SqlDataReader()
+activate SqlDataReader
+
+SqlDataReader --> WebServiceIncreases: dataReader
+
+WebServiceIncreases -> SqlConnection: Close()
+deactivate SqlConnection
+deactivate SqlCommand
+deactivate SqlDataReader
+
+WebServiceIncreases --> Client: void (operation complete)
+deactivate WebServiceIncreases
+
+@enduml
+

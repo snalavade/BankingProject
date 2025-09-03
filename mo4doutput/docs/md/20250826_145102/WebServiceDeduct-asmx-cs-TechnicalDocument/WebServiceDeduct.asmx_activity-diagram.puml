@@ -1,0 +1,20 @@
+
+@startuml
+start
+:Receive Deduct Request;
+:Open Database Connection;
+:Query Account Balance;
+:Store Balance in Variable;
+:Prepare SQL Update Command;
+if (Balance >= Amount to Deduct?) then (yes)
+  :Calculate New Balance;
+  :Execute Update Command;
+  :Close Database Connection;
+  :Return Success;
+else (no)
+  :Close Database Connection;
+  :Return Insufficient Funds Error;
+endif
+stop
+@enduml
+

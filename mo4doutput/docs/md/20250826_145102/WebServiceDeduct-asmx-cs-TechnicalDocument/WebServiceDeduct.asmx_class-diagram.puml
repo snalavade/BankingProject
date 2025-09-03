@@ -1,0 +1,5 @@
+@startuml
+class WebServiceDeduct {
+    + Deduct(fromAccount:int, amount:int) : void
+}
+@enduml

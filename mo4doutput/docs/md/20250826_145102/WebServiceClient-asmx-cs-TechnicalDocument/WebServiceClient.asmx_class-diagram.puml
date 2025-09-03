@@ -1,0 +1,5 @@
+@startuml
+class WebServiceClient {
+    + Client(name:string, id:string, email:string, telephone:string, address:string, password:string, question:string, answer:string) : void
+}
+@enduml

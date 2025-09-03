@@ -1,0 +1,23 @@
+
+@startuml
+start
+:Receive Client Information;
+:Open Database Connection;
+:Prepare SQL Insert Command;
+:Add Parameters to SQL Command;
+note right
+  Parameters:
+  - Name
+  - ID
+  - Email
+  - Telephone
+  - Address
+  - Password
+  - Security Question
+  - Security Answer
+end note
+:Execute SQL Command;
+:Close Database Connection;
+stop
+@enduml
+

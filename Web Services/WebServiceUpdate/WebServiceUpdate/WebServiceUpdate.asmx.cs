@@ -15,66 +15,62 @@ namespace WebServiceUpdate
     {
         // Update profile:
         [WebMethod]
-        public void Update(string name, string telephone, string email, string address)
+        public class ClientRepository : IClientRepository
         {
-            // Create a new SQL connection to the BillionBank database.
-            SqlConnection connectionString = new SqlConnection("Server=localhost\\MSSQLSERVER01; Database=BillionBank; Integrated Security=True; Trusted_Connection=True; MultipleActiveResultSets=true;");
-            SqlDataReader dataReader;
-            // Open the database connection.
-            connectionString.Open();
-
-            // Create a new SQL command for updating the Client table.
-            SqlCommand updateProfile = new SqlCommand();
-            updateProfile.Connection = connectionString;
-            // Set the SQL command text with parameters for updating client information.
-            updateProfile.CommandText = "UPDATE [dbo].[Client] SET [Telephone] = @Telephone, [Email] = @Email, [Address] = @Address WHERE [Name] = @Name";
-
-            // Add parameters to the SQL command, using DBNull.Value if the input is null or empty.
-
-            // Add Name parameter (used in WHERE clause).
-            if (string.IsNullOrEmpty(name))
+            private readonly string _connectionString;
+        
+            public ClientRepository(string connectionString)
             {
-                updateProfile.Parameters.AddWithValue("@Name", DBNull.Value);
+                _connectionString = connectionString;
             }
-            else
+        
+            public void Update(ClientInfo clientInfo)
             {
-                updateProfile.Parameters.AddWithValue("@Name", name);
+                const string updateQuery = @"
+                    UPDATE [dbo].[Client] 
+                    SET [Telephone] = @Telephone, [Email] = @Email, [Address] = @Address 
+                    WHERE [Name] = @Name";
+        
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+        
+                    using (var command = new SqlCommand(updateQuery, connection))
+                    {
+                        AddParameterWithNullCheck(command, "@Name", clientInfo.Name);
+                        AddParameterWithNullCheck(command, "@Telephone", clientInfo.Telephone);
+                        AddParameterWithNullCheck(command, "@Email", clientInfo.Email);
+                        AddParameterWithNullCheck(command, "@Address", clientInfo.Address);
+        
+                        command.ExecuteNonQuery();
+                    }
+                }
             }
-
-            // Add Telephone parameter.
-            if (string.IsNullOrEmpty(telephone))
+        
+            private void AddParameterWithNullCheck(SqlCommand command, string parameterName, string value)
             {
-                updateProfile.Parameters.AddWithValue("@Telephone", DBNull.Value);
+                command.Parameters.AddWithValue(parameterName, string.IsNullOrEmpty(value) ? (object)DBNull.Value : value);
             }
-            else
-            {
-                updateProfile.Parameters.AddWithValue("@Telephone", telephone);
-            }
-
-            // Add Email parameter.
-            if (string.IsNullOrEmpty(email))
-            {
-                updateProfile.Parameters.AddWithValue("@Email", DBNull.Value);
-            }
-            else
-            {
-                updateProfile.Parameters.AddWithValue("@Email", email);
-            }
-
-            // Add Address parameter.
-            if (string.IsNullOrEmpty(address))
-            {
-                updateProfile.Parameters.AddWithValue("@Address", DBNull.Value);
-            }
-            else
-            {
-                updateProfile.Parameters.AddWithValue("@Address", address);
-            }
-
-            // Execute the SQL command to update the client profile.
-            dataReader = updateProfile.ExecuteReader();
-            // Close the database connection.
-            connectionString.Close();
         }
-    }
+        
+        public class ClientInfo
+        {
+            public string Name { get; set; }
+            public string Telephone { get; set; }
+            public string Email { get; set; }
+            public string Address { get; set; }
+        }
+        
+        public interface IClientRepository
+        {
+            void Update(ClientInfo clientInfo);
+        }
+        
+        [WebMethod]
+        public void UpdateClientProfile(ClientInfo clientInfo)
+        {
+            var repository = new ClientRepository(ConfigurationManager.ConnectionStrings["BillionBank"].ConnectionString);
+            repository.Update(clientInfo);
+        }
+        
 }

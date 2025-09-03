@@ -1,0 +1,43 @@
+
+@startuml
+participant "WebServiceClient" as WSC
+participant "SqlConnection" as SC
+participant "SqlCommand" as SCom
+participant "SqlParameter" as SP
+participant "SqlDataReader" as SDR
+
+WSC -> WSC : Client(name, id, email, telephone, address, password, question, answer)
+activate WSC
+
+WSC -> SC : new SqlConnection(connectionString)
+activate SC
+
+WSC -> SC : Open()
+
+WSC -> SCom : new SqlCommand()
+activate SCom
+
+WSC -> SCom : Connection = connectionString
+WSC -> SCom : CommandText = "INSERT INTO..."
+
+loop for each parameter
+    WSC -> SP : new SqlParameter()
+    activate SP
+    WSC -> SP : ParameterName = "@ParamName"
+    WSC -> SP : Value = paramValue
+    WSC -> SCom : Parameters.Add(parameter)
+    deactivate SP
+end
+
+WSC -> SCom : ExecuteReader()
+SCom -> SDR : <<create>>
+activate SDR
+
+WSC -> SC : Close()
+deactivate SC
+deactivate SCom
+deactivate SDR
+deactivate WSC
+
+@enduml
+

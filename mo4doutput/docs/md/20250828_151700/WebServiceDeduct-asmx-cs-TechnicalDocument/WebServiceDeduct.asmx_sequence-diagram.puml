@@ -1,0 +1,44 @@
+
+@startuml
+participant "WebServiceDeduct" as WSD
+participant "SqlConnection" as SC
+participant "SqlCommand" as SCom
+participant "SqlDataReader" as SDR
+
+WSD -> WSD: Deduct(fromAccount, amount)
+activate WSD
+
+WSD -> SC: new SqlConnection(connectionString)
+activate SC
+
+WSD -> SC: Open()
+
+WSD -> SCom: new SqlCommand()
+activate SCom
+
+WSD -> SCom: Set Connection
+WSD -> SCom: Set CommandText for balance query
+WSD -> SCom: Add Parameter @Account
+
+WSD -> SCom: ExecuteNonQuery()
+WSD -> SCom: ExecuteScalar()
+SCom --> WSD: balance
+
+WSD -> SCom: new SqlCommand()
+WSD -> SCom: Set Connection
+WSD -> SCom: Set CommandText for update
+WSD -> SCom: Add Parameter @FromAccount
+WSD -> SCom: Add Parameter @Amount
+
+WSD -> SCom: ExecuteReader()
+SCom --> WSD: dataReader
+activate SDR
+
+WSD -> SC: Close()
+deactivate SC
+deactivate SCom
+deactivate SDR
+deactivate WSD
+
+@enduml
+

@@ -1,0 +1,20 @@
+@startuml
+class WebServiceAccount {
+    + Account(accountNumber:int, name:string, date:string, balance:int) : void
+}
+class WebServiceClient {
+    + Client(name:string, id:string, email:string, telephone:string, address:string, password:string, question:string, answer:string) : void
+}
+class WebServiceDeduct {
+    + Deduct(fromAccount:int, amount:int) : void
+}
+class WebServiceIncreases {
+    + Increase(toAccount:int, amount:int) : void
+}
+class WebServiceTransaction {
+    + AddTransaction(toAccount:int, fromAccount:int, amount:int, date:string, user:string) : void
+}
+class WebServiceUpdate {
+    + Update(name:string, telephone:string, email:string, address:string) : void
+}
+@enduml

@@ -1,0 +1,43 @@
+
+@startuml
+participant "Client" as C
+participant "WebServiceDeduct" as WS
+participant "SqlConnection" as SC
+participant "SqlCommand" as CMD
+database "Database" as DB
+
+C -> WS : Deduct(fromAccount, amount)
+activate WS
+
+WS -> SC : new SqlConnection()
+activate SC
+
+WS -> SC : Open()
+
+WS -> CMD : new SqlCommand()
+activate CMD
+
+WS -> CMD : Set Connection
+WS -> CMD : Set CommandText (SELECT)
+WS -> CMD : Add Parameter (@Account)
+WS -> CMD : ExecuteNonQuery()
+WS -> CMD : ExecuteScalar()
+CMD --> WS : balance
+
+WS -> CMD : new SqlCommand()
+WS -> CMD : Set Connection
+WS -> CMD : Set CommandText (UPDATE)
+WS -> CMD : Add Parameters (@FromAccount, @Amount)
+
+WS -> CMD : ExecuteReader()
+CMD -> DB : Execute SQL
+DB --> CMD : Result
+CMD --> WS : dataReader
+
+WS -> SC : Close()
+deactivate SC
+
+WS --> C : void (operation complete)
+deactivate WS
+@enduml
+

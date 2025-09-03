@@ -1,0 +1,5 @@
+@startuml
+class WebServiceUpdate {
+    + Update(name:string, telephone:string, email:string, address:string) : void
+}
+@enduml

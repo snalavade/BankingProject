@@ -1,0 +1,18 @@
+
+@startuml
+start
+:Receive transaction details
+(toAccount, fromAccount, amount, date, user);
+:Open database connection;
+:Get current date;
+:Prepare SQL command for inserting transaction;
+:Add parameters to SQL command
+(FromAccount, ToAccount, Date, Amount, FromUser);
+:Execute SQL command;
+:Close database connection;
+:Set document path for log file;
+:Prepare transaction log entry;
+:Append transaction log to file;
+stop
+@enduml
+

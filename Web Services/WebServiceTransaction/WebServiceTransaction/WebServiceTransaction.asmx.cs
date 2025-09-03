@@ -1,82 +1,89 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Services;
-using System.Data.SqlClient;
-using System.IO;
-using System.Threading.Tasks;
+﻿// BEGIN GENERATED CODE BY ATOS POLARIS AI FOR DEVELOPMEN ON 8/26/2025, 7:19:00 PM
 
-namespace WebServiceTransaction
+[WebMethod]
+public void AddTransaction(int toAccount, int fromAccount, int amount, string user)
 {
-    [WebService(Namespace = "http://tempuri.org/")]
-    [WebServiceBinding(ConformsTo = WsiProfiles.BasicProfile1_1)]
-    [System.ComponentModel.ToolboxItem(false)]
+    var transaction = new Transaction(toAccount, fromAccount, amount, user);
+    var databaseService = new DatabaseService();
+    var fileService = new FileService();
 
-    public class WebServiceTransaction : System.Web.Services.WebService
+    try
     {
-        // Add transaction to table:
-        [WebMethod]
-        public void AddTransaction(int toAccount, int fromAccount, int amount, string date, string user)
+        databaseService.SaveTransaction(transaction);
+        fileService.LogTransaction(transaction);
+    }
+    catch (Exception ex)
+    {
+        // Log the exception
+        throw;
+    }
+}
+
+public class Transaction
+{
+    public int ToAccount { get; }
+    public int FromAccount { get; }
+    public int Amount { get; }
+    public string Date { get; }
+    public string User { get; }
+
+    public Transaction(int toAccount, int fromAccount, int amount, string user)
+    {
+        ToAccount = toAccount;
+        FromAccount = fromAccount;
+        Amount = amount;
+        Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        User = user;
+    }
+}
+
+public class DatabaseService
+{
+    private const string ConnectionString = "Server=localhost\\MSSQLSERVER01; Database=BillionBank; Integrated Security=True; Trusted_Connection=True; MultipleActiveResultSets=true;";
+
+    public void SaveTransaction(Transaction transaction)
+    {
+        using (var connection = new SqlConnection(ConnectionString))
         {
-            // Database connection:
-            SqlConnection connectionString = new SqlConnection("Server=localhost\\MSSQLSERVER01; Database=BillionBank; Integrated Security=True; Trusted_Connection=True; MultipleActiveResultSets=true;");
-            SqlDataReader dataReader;
-            connectionString.Open();
+            connection.Open();
+            using (var command = new SqlCommand())
+            {
+                command.Connection = connection;
+                command.CommandText = "INSERT INTO [dbo].[Transactions] ([ToAccount], [FromAccount], [Amount], [Date], [FromUser]) VALUES (@ToAccount, @FromAccount, @Amount, @Date, @FromUser)";
+                
+                command.Parameters.AddWithValue("@ToAccount", transaction.ToAccount);
+                command.Parameters.AddWithValue("@FromAccount", transaction.FromAccount);
+                command.Parameters.AddWithValue("@Amount", transaction.Amount);
+                command.Parameters.AddWithValue("@Date", transaction.Date);
+                command.Parameters.AddWithValue("@FromUser", transaction.User);
 
-            // Get current date:
-            date = DateTime.Now.ToString("yyyy-mm-dd hh:mm:ss");
-
-            // SQL command text:
-            SqlCommand addTransaction = new SqlCommand();
-            addTransaction.Connection = connectionString;
-            addTransaction.CommandText = "INSERT INTO [dbo].[Transactions] ([ToAccount], [FromAccount], [Amount], [Date], [FromUser]) VALUES (@ToAccount, @FromAccount, @Amount, @Date, @FromUser)";
-
-            // Adding parameters to SQL command:
-            SqlParameter fromAccountParam = new SqlParameter();
-            fromAccountParam.ParameterName = "@FromAccount";
-            fromAccountParam.Value = fromAccount;
-            addTransaction.Parameters.Add(fromAccountParam);
-
-            SqlParameter toAccountParam = new SqlParameter();
-            toAccountParam.ParameterName = "@ToAccount";
-            toAccountParam.Value = toAccount;
-            addTransaction.Parameters.Add(toAccountParam);
-
-            SqlParameter dateParam = new SqlParameter();
-            dateParam.ParameterName = "@Date";
-            dateParam.Value = date;
-            addTransaction.Parameters.Add(dateParam);
-
-            SqlParameter amountParam = new SqlParameter();
-            amountParam.ParameterName = "@Amount";
-            amountParam.Value = amount;
-            addTransaction.Parameters.Add(amountParam);
-
-            SqlParameter fromUserParam = new SqlParameter();
-            fromUserParam.ParameterName = "@FromUser";
-            fromUserParam.Value = user;
-            addTransaction.Parameters.Add(fromUserParam);
-
-            // Execute SQL command:
-            dataReader = addTransaction.ExecuteReader();
-            connectionString.Close();
-
-            // Set variable for document path:
-            string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
-            // Create and add new string to new line inside file:
-            string toAccountLine = toAccount + Environment.NewLine;
-            string fromAccountLine = fromAccount + Environment.NewLine;
-            string transactionAmount = amount + Environment.NewLine;
-            string transactionDate = date + Environment.NewLine;
-            string transactionUser = user + Environment.NewLine;
-
-            // Create string array with additional lines of text:
-            string[] lines = { "To Account: " + toAccountLine + "From Account: " + fromAccountLine + "Amount: " + transactionAmount + "Date: " + transactionDate + "Made By: " + transactionUser };
-
-            // Append new lines of text to file:
-            File.AppendAllLines(Path.Combine(docPath, "TransactionLog.csv"), lines);
+                command.ExecuteNonQuery();
+            }
         }
     }
 }
+
+public class FileService
+{
+    private readonly string _logFilePath;
+
+    public FileService()
+    {
+        var docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        _logFilePath = Path.Combine(docPath, "TransactionLog.csv");
+    }
+
+    public void LogTransaction(Transaction transaction)
+    {
+        var logEntry = $"To Account: {transaction.ToAccount}\n" +
+                       $"From Account: {transaction.FromAccount}\n" +
+                       $"Amount: {transaction.Amount}\n" +
+                       $"Date: {transaction.Date}\n" +
+                       $"Made By: {transaction.User}\n";
+
+        File.AppendAllText(_logFilePath, logEntry);
+    }
+}
+
+
+// END GENERATED CODE BY ATOS POLARIS AI FOR DEVELOPMENT
